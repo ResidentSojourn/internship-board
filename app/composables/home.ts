@@ -1,27 +1,12 @@
+import { groupTagsByCategory } from '~/composables/tagCategories'
+
 export const useHomePage = () => {
     const { data, pending, error } = useMainPageData()
 
     // Get tags under categories
     const tagFilters = reactive<Record<number, boolean>>({})
 
-    const tagCategories = computed(() => {
-        const categories = new Map<number, { id: number, name: string, tags: Tag[] }>()
-
-        for (const tag of data.value?.Tags ?? []) {
-            let category = categories.get(tag.CategoryID)
-            if (!category) {
-                category = {
-                    id: tag.CategoryID,
-                    name: tag.Category ?? 'Other',
-                    tags: [],
-                }
-                categories.set(tag.CategoryID, category)
-            }
-            category.tags.push(tag)
-        }
-
-        return [...categories.values()]
-    })
+    const tagCategories = computed(() => groupTagsByCategory(data.value?.Tags))
 
     const selectedTagIdsByCategory = computed(() => {
         const selectedByCategory = new Map<number, number[]>()

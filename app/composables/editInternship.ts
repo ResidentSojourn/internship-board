@@ -1,3 +1,5 @@
+import { groupTagsByCategory } from '~/composables/tagCategories'
+
 export const useEditInternship = () => {
     const form = ref<InternshipForm>()
     const {
@@ -21,30 +23,7 @@ export const useEditInternship = () => {
     const selectedTags = reactive<Record<number, boolean>>({})
 
     // Organize tags by category
-    const tagCategories = computed(() => {
-        const categories = new Map<
-            number,
-            { id: number, name: string, tags: Tag[] }
-        >()
-
-        for (const tag of allTags.value ?? []) {
-            let category = categories.get(tag.CategoryID)
-
-            if (!category) {
-                category = {
-                    id: tag.CategoryID,
-                    name: tag.Category ?? 'Other',
-                    tags: [],
-                }
-
-                categories.set(tag.CategoryID, category)
-            }
-
-            category.tags.push(tag)
-        }
-
-        return [...categories.values()]
-    })
+    const tagCategories = computed(() => groupTagsByCategory(allTags.value))
 
     // Initialize checkbox values from existing internship tags
     watch(

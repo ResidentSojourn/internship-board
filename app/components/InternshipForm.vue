@@ -110,8 +110,8 @@ const emit = defineEmits<{
         </div>
 
         <aside
-            class="col-span-1 rounded-lg bg-[var(--secondary-background)]
-            ring-2 ring-[var(--secondary-border)] p-4 text-[color:var(--secondary-text)]"
+            class="col-span-1 self-start rounded-lg bg-[var(--secondary-background)]
+            ring-2 ring-[var(--secondary-border)] p-4 text-[17px] text-[color:var(--secondary-text)]"
         >
             <h2 class="font-bold text-[color:var(--primary-text)]">
                 Internship Details:
@@ -129,7 +129,10 @@ const emit = defineEmits<{
                                 <UCheckbox
                                     v-model="selectedTags[tag.TagID]"
                                     :label="tag.TagTitle"
-                                    :ui="{ label: 'text-[color:var(--primary-text)]' }"
+                                    :ui="{
+                                        base: 'border-2',
+                                        label: 'text-[15px] text-[color:var(--primary-text)]'
+                                    }"
                                 />
                             </li>
                         </ul>

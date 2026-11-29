@@ -86,3 +86,20 @@ export async function assertCanManageInternship(db, internshipId, requesterAdmin
 
   return internship
 }
+
+export async function assertIsSuperAdmin(db, requesterAdminID) {
+  const requester = await new Promise((resolve, reject) => {
+    db.get(
+      'SELECT isSuperAdmin FROM Admin WHERE AdminID = ?',
+      [requesterAdminID],
+      (queryError, row) => {
+        if (queryError) reject(queryError)
+        else resolve(row)
+      }
+    )
+  })
+
+  if (!requester || Number(requester.isSuperAdmin) !== 1) {
+    throw createError({ statusCode: 403, statusMessage: 'Super admin access required' })
+  }
+}

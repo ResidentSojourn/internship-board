@@ -26,7 +26,7 @@ export default defineEventHandler(async () => {
   })
 
   try {
-    const [Internships, Tags, InterTags] = await Promise.all([
+    const [Internships, Tags, InterTags, TagCategories] = await Promise.all([
       query(`
         SELECT
           Internship.InternshipID,
@@ -46,9 +46,10 @@ export default defineEventHandler(async () => {
         LEFT JOIN TagCategory ON TagCategory.CategoryID = Tag.CategoryID
       `),
       query('SELECT InternshipID, TagID FROM InterTag'),
+      query('SELECT CategoryID, Category FROM TagCategory'),
     ])
 
-    return { Internships, Tags, InterTags }
+    return { Internships, Tags, InterTags, TagCategories }
   } finally {
     await new Promise((resolve, reject) => {
       db.close((closeError) => {

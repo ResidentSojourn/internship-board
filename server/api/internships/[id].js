@@ -62,7 +62,10 @@ export default defineEventHandler(async (event) => {
         JOIN Tag ON Tag.TagID = InterTag.TagID
         LEFT JOIN TagCategory ON TagCategory.CategoryID = Tag.CategoryID
         WHERE InterTag.InternshipID = ?
-        ORDER BY TagCategory.Category, Tag.TagTitle
+        ORDER BY
+          CASE WHEN COALESCE(TagCategory.Category, 'Other') COLLATE NOCASE = 'Major' THEN 0 ELSE 1 END,
+          COALESCE(TagCategory.Category, 'Other') COLLATE NOCASE,
+          Tag.TagTitle COLLATE NOCASE
       `, [internshipId]),
     ])
   } finally {
