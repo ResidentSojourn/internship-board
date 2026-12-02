@@ -1,5 +1,8 @@
 <script setup lang="ts">
+	import { groupTagsByCategory } from '~/composables/tagCategories'
+
 	const { data, pending, error, canEdit } = useInternshipPage()
+	const tagCategories = computed(() => groupTagsByCategory(data.value?.tags))
 </script>
 
 <template>
@@ -100,12 +103,12 @@
 			<p v-else-if="error" class="mt-2">Details are unavailable.</p>
 			<p v-else-if="data?.tags.length === 0" class="mt-2">No details available.</p>
 			<ul v-else-if="data" class="mt-2 space-y-2">
-				<li v-for="tag in data.tags" :key="tag.TagID">
+				<li v-for="category in tagCategories" :key="category.id">
 					<span class="font-bold text-[color:var(--primary-text)]">
-						{{ tag.Category || 'Other' }}:
+						{{ category.name }}:
 					</span>
 					<span class="ml-1 font-semibold text-[color:var(--primary-text)]">
-						{{ tag.TagTitle }}
+						{{ category.tags.map(tag => tag.TagTitle).join(', ') }}
 					</span>
 				</li>
 			</ul>

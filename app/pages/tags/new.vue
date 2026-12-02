@@ -34,7 +34,7 @@ const {
 
                 <form @submit.prevent="createBoardItem">
                     <fieldset class="mt-4 space-y-3 text-sm text-[color:var(--secondary-text)]">
-                        <legend class="font-bold">Create a</legend>
+                        <legend class="font-bold">Create a new Tag or Category?</legend>
                         <label class="flex items-center gap-2">
                             <input v-model="form.type" type="radio" name="board-item-type" value="tag" required>
                             <span>Tag</span>
@@ -123,7 +123,7 @@ const {
                 Board Item Creation Details:
             </h2>
             <p class="mt-2">
-                Choose whether to create a tag or a category. Only one can be selected.
+                Choose whether to create a tag or a category.
             </p>
             <p class="mt-2">
                 Tags must belong to an existing category.
