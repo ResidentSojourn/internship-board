@@ -14,7 +14,10 @@ export function getNavigationItems() {
                 },
                 {
                     label: 'LOGOUT',
-                    onClick: () => logout()
+                    onClick: () => {
+                        logout()
+                        return navigateTo('/')
+                    }
                 }
             )
         } else { // If user is not an admin

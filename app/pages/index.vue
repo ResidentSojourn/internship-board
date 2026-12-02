@@ -18,8 +18,12 @@
 
 				<p v-if="filteredInternships.length === 0" class="text-[color:var(--secondary-text)]">No internships found.</p>
 				<ul v-else class="space-y-3">
-					<li v-for="internship in filteredInternships" :key="internship.InternshipID">
-						<article class="bg-[var(--secondary-background)]
+					<li
+						v-for="internship in filteredInternships"
+						:key="internship.InternshipID"
+						class="rounded-lg odd:bg-[#d1d5db] even:bg-[#e5e7eb]"
+					>
+						<article class="bg-transparent
 								rounded-lg ring-2 ring-[var(--secondary-border)] p-4">
 
 							<NuxtLink :to="`/internships/${internship.InternshipID}`">
@@ -46,7 +50,7 @@
 									rel="noopener noreferrer"
 									class="text-[color:var(--primary-text)] underline"
 								>
-									View internship
+									View Internship
 								</a>
 							</div>
 						</article>
@@ -56,9 +60,9 @@
 		</div>
 
 		<!-- Tags view -->
-		<div class="col-span-1 bg-[var(--secondary-background)]
+		<div class="col-span-1 self-start bg-[var(--secondary-background)]
 				rounded-lg ring-2 ring-[var(--secondary-border)]
-				p-4 text-[color:var(--secondary-text)]">
+				p-4 text-[17px] text-[color:var(--secondary-text)]">
 			<p v-if="pending">Loading filters...</p>
 			<ul v-else class="space-y-4">
 				<li v-for="category in tagCategories" :key="category.id">
@@ -69,7 +73,10 @@
 								<UCheckbox
 									v-model="tagFilters[tag.TagID]"
 									:label="tag.TagTitle"
-									:ui="{ label: 'text-[color:var(--primary-text)]' }"
+									:ui="{
+										base: 'border-2',
+										label: 'text-[15px] text-[color:var(--primary-text)]'
+									}"
 								/>
 							</li>
 						</ul>

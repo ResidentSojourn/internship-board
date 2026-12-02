@@ -6,6 +6,9 @@
 		query,
 		superAdmin,
 		selectedView,
+		filteredTagCategories,
+		expandedTagCategoryIds,
+		setTagCategoryOpen,
 		filteredInternships,
 		filteredAdmins
 	} = useAdminDashboardPage()
@@ -42,7 +45,9 @@
 		<div class="flex items-center gap-3">
 			<input
 				v-model="query"
-				:placeholder="selectedView === 'admins' ? 'Search Admins' : 'Search Internships'"
+				:placeholder="selectedView === 'admins'
+					? 'Search Admins'
+					: selectedView === 'board' ? 'Search Tags' : 'Search Internships'"
 				class="flex-1 min-w-0 bg-[var(--light-background)] text-[color:var(--light-text)]
 				rounded-lg ring-2 ring-[var(--light-background)] p-4"
 			/>
@@ -61,6 +66,13 @@
 			>
 				New
 			</UButton>
+			<UButton
+				v-else-if="selectedView === 'board'"
+				class="button bg-[color:var(--new)] hover:[color:var(--light-new)]"
+				@click="navigateTo('/tags/new')"
+			>
+				New
+			</UButton>
 		</div>
 
 		<!-- Internships View -->
@@ -68,8 +80,12 @@
             No internships found.
         </p>
 		<ul v-else-if="selectedView === 'internships'" class="space-y-3">
-			<li v-for="internship in filteredInternships" :key="internship.InternshipID">
-				<article class="bg-[var(--secondary-background)]
+			<li
+				v-for="internship in filteredInternships"
+				:key="internship.InternshipID"
+				class="rounded-lg odd:bg-[#d1d5db] even:bg-[#e5e7eb]"
+			>
+				<article class="bg-transparent
 						rounded-lg ring-2 ring-[var(--secondary-border)] p-4">
 
                     <div class="flex items-center gap-3">
@@ -136,8 +152,12 @@
 			No admins found.
 		</p>
 		<ul v-else-if="selectedView === 'admins'" class="space-y-3">
-			<li v-for="admin in filteredAdmins" :key="admin.AdminID">
-				<article class="bg-[var(--secondary-background)]
+			<li
+				v-for="admin in filteredAdmins"
+				:key="admin.AdminID"
+				class="rounded-lg odd:bg-[#d1d5db] even:bg-[#e5e7eb]"
+			>
+				<article class="bg-transparent
 						rounded-lg ring-2 ring-[var(--secondary-border)] p-4">
 					<div class="flex items-center gap-3">
 
@@ -161,8 +181,76 @@
 		</ul>
 
 		<!-- Board View -->
-		<div v-else-if="selectedView === 'board'">
-			<!-- Add/Edit/Delete Tag Categories and Tags -->
+		<div v-else-if="selectedView === 'board'" class="w-full">
+			<div class="w-full rounded-lg bg-[var(--secondary-background)]
+					ring-2 ring-[var(--secondary-border)] p-4 text-[17px] text-[color:var(--secondary-text)]">
+				<ul v-if="filteredTagCategories.length" class="space-y-4">
+					<li v-for="category in filteredTagCategories" :key="category.id">
+						<div>
+							<div class="flex items-start gap-3">
+								<details
+									class="shrink-0"
+									:open="expandedTagCategoryIds.has(category.id)"
+									@toggle="setTagCategoryOpen(category.id, $event)"
+								>
+									<summary class="cursor-pointer font-bold">
+										{{ category.name }}
+									</summary>
+								</details>
+								<div class="flex items-center gap-1 text-sm">
+									<span>(</span>
+									<NuxtLink
+										:to="`/tag-categories/${category.id}/edit`"
+										class="text-[color:var(--primary-text)] hover:underline"
+									>
+										EDIT
+									</NuxtLink>
+									<span>|</span>
+									<button
+										type="button"
+										class="text-[color:var(--warning)] hover:underline"
+										@click="confirmDeleteTagCategory(category.id, category.name)"
+									>
+										DELETE
+									</button>
+									<span>)</span>
+								</div>
+							</div>
+							<ul
+								v-if="expandedTagCategoryIds.has(category.id)"
+								class="mt-2 space-y-1 pl-4"
+							>
+								<li
+									v-for="tag in category.tags"
+									:key="tag.TagID"
+									class="flex items-center gap-3"
+								>
+									<span>{{ tag.TagTitle }}</span>
+									<span class="flex items-center gap-1 text-sm">
+										<span>(</span>
+										<NuxtLink
+											:to="`/tags/${tag.TagID}/edit`"
+											class="text-[color:var(--primary-text)] hover:underline"
+										>
+											EDIT
+										</NuxtLink>
+										<span>|</span>
+										<button
+											type="button"
+											class="text-[color:var(--warning)] hover:underline"
+											@click="confirmDeleteTag(tag.TagID, tag.TagTitle)"
+										>
+											DELETE
+										</button>
+										<span>)</span>
+									</span>
+								</li>
+							</ul>
+						</div>
+					</li>
+				</ul>
+				<p v-else>No matching tags or categories found.</p>
+			</div>
 		</div>
 	</div>
 </template>

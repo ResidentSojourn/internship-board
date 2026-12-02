@@ -52,12 +52,13 @@ const emit = defineEmits<{
 
                 <div class="flex justify-center mt-6 gap-5">
                     <button
-                        v-if="showDeactivate"
-                        class="button px-4 py-2 bg-[color:var(--warning)] hover:bg-[color:var(--light-warning)]"
+                        class="button px-4 py-2 bg-[color:var(--new)] hover:[color:var(--light-new)]"
                         :disabled="pending"
-                        @click="emit('deactivate')"
+                        @click="emit('save')"
                     >
-                        Deactivate Admin
+                        {{ pending
+                            ? (mode === 'edit' ? 'Saving...' : 'Creating...')
+                            : (mode === 'edit' ? 'Save Changes' : 'Create Admin') }}
                     </button>
 
                     <button
@@ -69,21 +70,20 @@ const emit = defineEmits<{
                     </button>
 
                     <button
-                        class="button px-4 py-2 bg-[color:var(--deep-background)] hover:[color:var(--light-background)]"
+                        v-if="showDeactivate"
+                        class="button px-4 py-2 bg-[color:var(--warning)] hover:bg-[color:var(--light-warning)]"
                         :disabled="pending"
-                        @click="emit('save')"
+                        @click="emit('deactivate')"
                     >
-                        {{ pending
-                            ? (mode === 'edit' ? 'Saving...' : 'Creating...')
-                            : (mode === 'edit' ? 'Save Changes' : 'Create Admin') }}
+                        Deactivate Admin
                     </button>
                 </div>
             </article>
         </div>
 
         <aside
-            class="col-span-1 rounded-lg bg-[var(--secondary-background)]
-            ring-2 ring-[var(--secondary-border)] p-4 text-[color:var(--secondary-text)]"
+            class="col-span-1 self-start rounded-lg bg-[var(--secondary-background)]
+            ring-2 ring-[var(--secondary-border)] p-4 text-[17px] text-[color:var(--secondary-text)]"
         >
             <h2 class="font-bold text-[color:var(--primary-text)]">
                 {{ mode === 'edit' ? 'Admin Editing Details:' : 'Admin Creation Details:' }}

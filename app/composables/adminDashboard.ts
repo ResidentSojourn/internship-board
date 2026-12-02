@@ -1,5 +1,10 @@
+import { groupTagsByCategory } from '~/composables/tagCategories'
+
 export const useAdminDashboardPage = () => {
     const { data, pending, error } = useMainPageData()
+    const tagCategories = computed(() =>
+        groupTagsByCategory(data.value?.Tags, data.value?.TagCategories)
+    )
     
     // Get admin ID and whether they are super admin
     const {
@@ -28,6 +33,51 @@ export const useAdminDashboardPage = () => {
     // Use the query reactive to the search bar to filter
     const query = ref('')
 
+    const filteredTagCategories = computed(() => {
+        const searchQuery = query.value.toLowerCase()
+
+        return tagCategories.value
+            .map(category => ({
+                ...category,
+                tags: category.tags.filter(tag =>
+                    tag.TagTitle.toLowerCase().includes(searchQuery)
+                ),
+            }))
+            .filter(category =>
+                category.tags.length > 0 ||
+                category.name.toLowerCase().includes(searchQuery)
+            )
+    })
+
+    const expandedTagCategoryIds = ref(new Set<number>())
+
+    watch(query, (newQuery, previousQuery) => {
+        if (!newQuery && previousQuery) {
+            expandedTagCategoryIds.value = new Set()
+            return
+        }
+
+        if (newQuery) {
+            expandedTagCategoryIds.value = new Set(
+                filteredTagCategories.value.map(category => category.id)
+            )
+        }
+    })
+
+    function setTagCategoryOpen(categoryId: number, event: Event) {
+        if (!(event.currentTarget instanceof HTMLDetailsElement)) {
+            return
+        }
+
+        const expandedIds = new Set(expandedTagCategoryIds.value)
+        if (event.currentTarget.open) {
+            expandedIds.add(categoryId)
+        } else {
+            expandedIds.delete(categoryId)
+        }
+        expandedTagCategoryIds.value = expandedIds
+    }
+
     const filteredInternships = computed(() =>
         internships.value.filter( (internship : Internship) =>
             // Include matching titles and employer names
@@ -52,6 +102,10 @@ export const useAdminDashboardPage = () => {
         query,
         superAdmin,
         selectedView,
+        tagCategories,
+        filteredTagCategories,
+        expandedTagCategoryIds,
+        setTagCategoryOpen,
         filteredInternships,
         filteredAdmins
     }
@@ -92,6 +146,45 @@ export async function confirmDeactivateAdmin(adminId: number) {
     }
 }
 
+export async function confirmDeleteTag(tagId: number, tagTitle: string): Promise<boolean> {
+    const confirmed = window.confirm(
+        `Are you sure you want to delete the tag "${tagTitle}"? It will be removed from any internships using it.`
+    )
+
+    if (!confirmed) return false
+
+    try {
+        await deleteTag(tagId)
+        await refreshNuxtData()
+        return true
+    } catch (error) {
+        console.error('Error deleting tag:', error)
+        window.alert('Could not delete the tag. Please try again.')
+        return false
+    }
+}
+
+export async function confirmDeleteTagCategory(
+    categoryId: number,
+    categoryName: string
+): Promise<boolean> {
+    const confirmed = window.confirm(
+        `Are you sure you want to delete the "${categoryName}" category and all of its tags? They will be removed from any internships using them.`
+    )
+
+    if (!confirmed) return false
+
+    try {
+        await deleteTagCategory(categoryId)
+        await refreshNuxtData()
+        return true
+    } catch (error) {
+        console.error('Error deleting tag category:', error)
+        window.alert('Could not delete the tag category. Please try again.')
+        return false
+    }
+}
+
 export const useCreateInternship = () => {
     const form = ref<InternshipForm>({
         Title: '',
@@ -109,30 +202,7 @@ export const useCreateInternship = () => {
     const selectedTags = reactive<Record<number, boolean>>({})
 
     // Organize tags by category
-    const tagCategories = computed(() => {
-        const categories = new Map<
-            number,
-            { id: number, name: string, tags: Tag[] }
-        >()
-
-        for (const tag of allTags.value ?? []) {
-            let category = categories.get(tag.CategoryID)
-
-            if (!category) {
-                category = {
-                    id: tag.CategoryID,
-                    name: tag.Category ?? 'Other',
-                    tags: [],
-                }
-
-                categories.set(tag.CategoryID, category)
-            }
-
-            category.tags.push(tag)
-        }
-
-        return [...categories.values()]
-    })
+    const tagCategories = computed(() => groupTagsByCategory(allTags.value))
 
     // Get selected tag IDs
     const selectedTagIDs = computed(() =>

@@ -1,5 +1,8 @@
 <script setup lang="ts">
+	import { groupTagsByCategory } from '~/composables/tagCategories'
+
 	const { data, pending, error, canEdit } = useInternshipPage()
+	const tagCategories = computed(() => groupTagsByCategory(data.value?.tags))
 </script>
 
 <template>
@@ -50,7 +53,7 @@
 								rel="noopener noreferrer"
 								class="text-[color:var(--primary-text)] underline"
 							>
-								View internship
+								View Internship
 							</a>
 						</dd>
 					</div>
@@ -64,6 +67,16 @@
                     >
                         Edit Internship
                     </button>
+
+                    <a
+                        v-if="!isAdmin() && isHttpLink(data.internship.Link)"
+                        :href="data.internship.Link"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="button px-4 py-2 bg-[color:var(--new)] hover:[color:var(--light-new)]"
+                    >
+                        View Internship
+                    </a>
                     
                     <button
                         class="button px-4 py-2 bg-[color:var(--back)] hover:[color:var(--light-back)]"
@@ -83,16 +96,20 @@
 			</article>
 		</div>
 
-		<aside class="col-span-1 rounded-lg bg-[var(--secondary-background)]
-				ring-2 ring-[var(--secondary-border)] p-4 text-[color:var(--secondary-text)]">
-			<h2 class="font-bold text-[color:var(--primary-text)]">Internship Details:</h2>
+		<aside class="col-span-1 self-start rounded-lg bg-[var(--secondary-background)]
+				ring-2 ring-[var(--secondary-border)] p-4 text-[17px] text-[color:var(--secondary-text)]">
+			<h2 class="font-bold text-[color:var(--primary-text)]">Internship Details</h2>
 			<p v-if="pending" class="mt-2">Loading details...</p>
 			<p v-else-if="error" class="mt-2">Details are unavailable.</p>
 			<p v-else-if="data?.tags.length === 0" class="mt-2">No details available.</p>
 			<ul v-else-if="data" class="mt-2 space-y-2">
-				<li v-for="tag in data.tags" :key="tag.TagID">
-					<!-- <span class="text-[color:var(--secondary-text)]">{{ tag.Category || 'Other' }}:</span> -->
-					<span class="ml-1 font-semibold text-[color:var(--primary-text)]">{{ tag.TagTitle }}</span>
+				<li v-for="category in tagCategories" :key="category.id">
+					<span class="font-bold text-[color:var(--primary-text)]">
+						{{ category.name }}:
+					</span>
+					<span class="ml-1 font-semibold text-[color:var(--primary-text)]">
+						{{ category.tags.map(tag => tag.TagTitle).join(', ') }}
+					</span>
 				</li>
 			</ul>
 		</aside>

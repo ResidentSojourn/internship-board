@@ -78,10 +78,92 @@ export type Tag = {
     Category: string | null
 }
 
+export type TagCategoryOption = {
+    CategoryID: number
+    Category: string
+}
+
 export function useAllTags() {
     return useFetch<Tag[]>('/api/tags', {
     key: 'tags',
   })
+}
+
+export function useTagCategories() {
+    return useFetch<TagCategoryOption[]>('/api/tag-categories', {
+        key: 'tag-categories',
+        query: { requesterAdminID: getAdminID() }
+    })
+}
+
+export function createTag(tagTitle: string, categoryId: number) {
+    return $fetch('/api/tags', {
+        method: 'POST',
+        body: {
+            TagTitle: tagTitle,
+            CategoryID: categoryId,
+            requesterAdminID: getAdminID()
+        }
+    })
+}
+
+export function createTagCategory(category: string) {
+    return $fetch('/api/tag-categories', {
+        method: 'POST',
+        body: {
+            Category: category,
+            requesterAdminID: getAdminID()
+        }
+    })
+}
+
+export function useTag(tagId: number) {
+    return useFetch<Tag>(`/api/tags/${encodeURIComponent(tagId)}`, {
+        key: `tag-${tagId}`,
+        query: { requesterAdminID: getAdminID() }
+    })
+}
+
+export function updateTag(tagId: number, tagTitle: string, categoryId: number) {
+    return $fetch(`/api/tags/${encodeURIComponent(tagId)}`, {
+        method: 'PUT',
+        body: {
+            TagTitle: tagTitle,
+            CategoryID: categoryId,
+            requesterAdminID: getAdminID()
+        }
+    })
+}
+
+export function useTagCategory(categoryId: number) {
+    return useFetch<TagCategoryOption>(`/api/tag-categories/${encodeURIComponent(categoryId)}`, {
+        key: `tag-category-${categoryId}`,
+        query: { requesterAdminID: getAdminID() }
+    })
+}
+
+export function updateTagCategory(categoryId: number, category: string) {
+    return $fetch(`/api/tag-categories/${encodeURIComponent(categoryId)}`, {
+        method: 'PUT',
+        body: {
+            Category: category,
+            requesterAdminID: getAdminID()
+        }
+    })
+}
+
+export function deleteTag(tagId: number) {
+    return $fetch(`/api/tags/${encodeURIComponent(tagId)}`, {
+        method: 'DELETE',
+        body: { requesterAdminID: getAdminID() }
+    })
+}
+
+export function deleteTagCategory(categoryId: number) {
+    return $fetch(`/api/tag-categories/${encodeURIComponent(categoryId)}`, {
+        method: 'DELETE',
+        body: { requesterAdminID: getAdminID() }
+    })
 }
 
 export type InternshipTag = {
@@ -157,6 +239,7 @@ export type HomeData = {
     Internships: Internship[]
     Tags: Tag[]
     InterTags: InternshipTag[]
+    TagCategories: TagCategoryOption[]
 }
 
 export function useMainPageData() {
