@@ -1,7 +1,4 @@
-import { resolve } from 'node:path'
-import sqlite3 from 'sqlite3'
-
-const databasePath = resolve(process.cwd(), 'app', 'database', 'db.sqlite')
+import { assertActiveAdmin, openAdminDatabase } from '../../utils/adminDatabase.js'
 
 export default defineEventHandler(async (event) => {
     const body = await readBody(event)
@@ -36,16 +33,7 @@ export default defineEventHandler(async (event) => {
         })
     }
 
-    const db = await new Promise((resolve, reject) => {
-        const database = new sqlite3.Database(
-            databasePath,
-            sqlite3.OPEN_READWRITE,
-            (error) => {
-                if (error) reject(error)
-                else resolve(database)
-            }
-        )
-    })
+    const db = await openAdminDatabase()
 
     const query = (sql, params = []) =>
         new Promise((resolve, reject) => {
@@ -69,18 +57,7 @@ export default defineEventHandler(async (event) => {
     try {
         await run('BEGIN TRANSACTION')
 
-        // Verify the admin exists
-        const admin = await query(
-            'SELECT AdminID FROM Admin WHERE AdminID = ?',
-            [body.AdminID]
-        )
-
-        if (admin.length === 0) {
-            throw createError({
-                statusCode: 400,
-                statusMessage: 'Admin not found',
-            })
-        }
+        await assertActiveAdmin(db, Number(body.AdminID))
 
         // Verify all tags exist
         if (tagIDs.length > 0) {

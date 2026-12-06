@@ -4,9 +4,20 @@ const role = ref<Role>('none')
 
 const adminID = ref(0)
 
-export function login(): void {
-  role.value = 'superAdmin'
+export async function login(): Promise<boolean> {
+
   adminID.value = 3
+  const admin = await $fetch<{
+    isActive: boolean
+  }>(`/api/admin/${adminID.value}/session`)
+
+  if (!admin.isActive) {
+    logout()
+    return false
+  }
+
+  role.value = 'superAdmin'
+  return true
 }
 
 export function logout(): void {

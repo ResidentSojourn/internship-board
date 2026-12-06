@@ -49,11 +49,11 @@ export async function openAdminDatabase() {
   }
 }
 
-export async function assertCanManageInternship(db, internshipId, requesterAdminID) {
+export async function assertActiveAdmin(db, adminID) {
   const requester = await new Promise((resolve, reject) => {
     db.get(
-      'SELECT isSuperAdmin FROM Admin WHERE AdminID = ?',
-      [requesterAdminID],
+      'SELECT AdminID, isSuperAdmin, isActive FROM Admin WHERE AdminID = ?',
+      [adminID],
       (queryError, row) => {
         if (queryError) reject(queryError)
         else resolve(row)
@@ -61,9 +61,15 @@ export async function assertCanManageInternship(db, internshipId, requesterAdmin
     )
   })
 
-  if (!requester) {
+  if (!requester || Number(requester.isActive) !== 1) {
     throw createError({ statusCode: 403, statusMessage: 'Admin access required' })
   }
+
+  return requester
+}
+
+export async function assertCanManageInternship(db, internshipId, requesterAdminID) {
+  const requester = await assertActiveAdmin(db, requesterAdminID)
 
   const internship = await new Promise((resolve, reject) => {
     db.get(
